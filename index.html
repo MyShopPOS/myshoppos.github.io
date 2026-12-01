@@ -26,6 +26,72 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-icon.png" />
     <script src="/_next/static/chunks/03~yq9q893hmn.js" noModule=""></script>
+
+
+    <style>
+      /* Center the header blocks for Features, Modules, Gallery, and Pricing */
+      #features > div > div:first-child,
+      #modules > div > div:first-child,
+      #gallery > div > div:first-child,
+      #pricing > div > div:first-child {
+        max-width: 48rem;
+        margin-left: auto;
+        margin-right: auto;
+        text-align: center;
+      }
+
+      /* Make section main titles 3x+ bigger, bold, and centered */
+      #features > div > div:first-child > p:first-of-type,
+      #modules > div > div:first-child > p:first-of-type,
+      #gallery > div > div:first-child > p:first-of-type,
+      #pricing > div > div:first-child > p:first-of-type,
+      #contact > div > div > div > div:first-child > p:first-of-type {
+        font-size: clamp(2.625rem, 4.5vw, 3.25rem); /* 42px to 52px (3x–3.7x of 14px) */
+        line-height: 1.1;
+        font-weight: 700;
+        text-align: center;
+        display: block;
+        width: 100%;
+      }
+
+      /* Center Contact heading & intro while keeping contact details left-aligned */
+      #contact > div > div > div > div:first-child > h2,
+      #contact > div > div > div > div:first-child > p:nth-of-type(2) {
+        text-align: center;
+      }
+
+      /* Make Mobile App badge title 3x+ bigger, bold, and centered */
+      #app > div > div > div:nth-child(2) > div:first-child {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        color: var(--primary);
+        font-size: clamp(2.25rem, 3.5vw, 2.75rem); /* 36px to 44px (3x–3.7x of 12px) */
+        line-height: 1.15;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      #app > div > div > div:nth-child(2) > div:first-child svg {
+        width: 2.25rem;
+        height: 2.25rem;
+        flex-shrink: 0;
+      }
+
+      /* Center Mobile App subheading & intro to match */
+      #app > div > div > div:nth-child(2) > h2,
+      #app > div > div > div:nth-child(2) > p {
+        text-align: center;
+      }
+    </style>
+
+    
   </head>
   <body class="antialiased font-sans">
     <div hidden="">
