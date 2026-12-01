@@ -853,6 +853,70 @@
     @media (prefers-reduced-motion: reduce) {
       .reveal { opacity: 1; transform: none; transition: none; }
     }
+
+/* WhatsApp vs WB Selector */
+    .wa-app-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .wa-choice {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 0.8rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .wa-choice.active {
+      border-color: #25D366;
+      background: rgba(37, 211, 102, 0.14);
+      color: #4ade80;
+    }
+
+    /* Floating Button Popup Menu */
+    .wa-fab-wrap {
+      position: fixed;
+      right: 1.35rem;
+      bottom: 1.35rem;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.6rem;
+    }
+    .wa-fab-wrap .wa-fab { position: static; }
+    .wa-fab-menu {
+      display: none;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.55rem;
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      background: rgba(20, 17, 13, 0.96);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      min-width: 190px;
+    }
+    .wa-fab-menu.open { display: flex; }
+    .wa-fab-menu button {
+      padding: 0.65rem 0.9rem;
+      border-radius: 0.65rem;
+      text-align: left;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: background 0.2s;
+    }
+    .wa-fab-menu button:hover { background: var(--card-hover); color: #4ade80; }
+
+    
   </style>
 </head>
 <body>
@@ -1367,6 +1431,10 @@
                 </select>
               </div>
               <input class="input" type="text" id="bizNote" placeholder="Optional note (e.g. number of screens, wireless tablets...)" />
+              <div class="wa-app-toggle" role="group" aria-label="Choose WhatsApp app">
+                <button type="button" class="wa-choice active" data-wa-app="wa">WhatsApp</button>
+                <button type="button" class="wa-choice" data-wa-app="wb">WhatsApp Business (WB)</button>
+              </div>
               <button type="submit" class="btn btn-primary" style="width:100%;">
                 Chat on WhatsApp
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
@@ -1430,10 +1498,17 @@
   </footer>
 
   <!-- Floating WhatsApp Button -->
-  <a class="wa-fab" href="https://wa.me/96176699505" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.99 16.34a2 2 0 0 1 .1 1.17l-1.07 3.29a1 1 0 0 0 1.24 1.17l3.41-1a2 2 0 0 1 1.1.09 10 10 0 1 0-4.78-4.72"/></svg>
-    WhatsApp
-  </a>
+  <!-- Floating WhatsApp / WB Selector -->
+  <div class="wa-fab-wrap">
+    <div class="wa-fab-menu" id="waFabMenu">
+      <button type="button" onclick="openWhatsApp('wa')">Open in WhatsApp</button>
+      <button type="button" onclick="openWhatsApp('wb')">Open in WhatsApp Business</button>
+    </div>
+    <button type="button" class="wa-fab" id="waFabToggle" aria-label="Chat on WhatsApp">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.99 16.34a2 2 0 0 1 .1 1.17l-1.07 3.29a1 1 0 0 0 1.24 1.17l3.41-1a2 2 0 0 1 1.1.09 10 10 0 1 0-4.78-4.72"/></svg>
+      WhatsApp / WB
+    </button>
+  </div>
 
   <!-- Lightbox Modal -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
@@ -1537,13 +1612,48 @@
     });
 
     // WhatsApp Quick Message Builder
+    // Smart WhatsApp / WhatsApp Business launcher
+    function openWhatsApp(app, customText) {
+      const phone = '96176699505';
+      const msg = customText || "Hello MyShop POS! I'd like to learn more.";
+      const encoded = encodeURIComponent(msg);
+      const fallbackUrl = `https://wa.me/${phone}?text=${encoded}`;
+      const isAndroid = /Android/i.test(navigator.userAgent);
+
+      if (isAndroid) {
+        const pkg = app === 'wb' ? 'com.whatsapp.w4b' : 'com.whatsapp';
+        window.location.href = `intent://send?phone=${phone}&text=${encoded}#Intent;scheme=whatsapp;package=${pkg};S.browser_fallback_url=${encodeURIComponent(fallbackUrl)};end`;
+      } else {
+        window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+      }
+      document.getElementById('waFabMenu')?.classList.remove('open');
+    }
+
+    // Contact form app toggle
+    let selectedWaApp = 'wa';
+    document.querySelectorAll('.wa-choice').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.wa-choice').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedWaApp = btn.dataset.waApp;
+      });
+    });
+
     document.getElementById('waForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('bizName').value.trim();
       const type = document.getElementById('bizType').value;
       const note = document.getElementById('bizNote').value.trim();
       const text = `Hello MyShop POS! I'm interested in MyShop for "${name}" (${type}).${note ? ' Note: ' + note : ''}`;
-      window.open('https://wa.me/96176699505?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+      openWhatsApp(selectedWaApp, text);
+    });
+
+    // Floating button menu toggle
+    const waFabToggle = document.getElementById('waFabToggle');
+    const waFabMenu = document.getElementById('waFabMenu');
+    waFabToggle.addEventListener('click', () => waFabMenu.classList.toggle('open'));
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.wa-fab-wrap')) waFabMenu.classList.remove('open');
     });
   </script>
 </body>
